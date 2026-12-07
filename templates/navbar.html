@@ -1,0 +1,29 @@
+<header class="top-navbar">
+  <div class="navbar-left">
+    <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+    <h1 class="page-heading">{% block page_heading %}Dashboard{% endblock %}</h1>
+  </div>
+
+  <div class="navbar-right">
+    <a href="{% url 'add_document' %}" class="btn btn-primary btn-sm">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      <span>Add Document</span>
+    </a>
+
+    {% include 'notification_component.html' %}
+
+    <a href="{% url 'settings' %}" class="user-chip" title="Account Settings">
+      <span class="user-avatar">{{ request.user.display_name|slice:":1"|upper }}</span>
+      <span class="user-name-text">{{ request.user.display_name }}</span>
+    </a>
+  </div>
+</header>

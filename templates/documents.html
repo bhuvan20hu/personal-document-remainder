@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+
+{% block title %}Documents — Personal Document Reminder System{% endblock %}
+{% block page_heading %}Documents{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+  <div>
+    <h2>Document Vault ({{ total_matching }})</h2>
+    <p>Search, filter by category or expiry status, sort, and manage uploaded files securely.</p>
+  </div>
+  <a href="{% url 'add_document' %}" class="btn btn-primary">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+    <span>Add Document</span>
+  </a>
+</div>
+
+<!-- Search & Filter Card -->
+<div class="card mb-3">
+  <div class="card-body">
+    <form method="get" id="documentFilterForm" class="filter-bar">
+      <div class="form-group">
+        <label class="form-label" for="documentSearchInput">Search</label>
+        <input
+          type="text"
+          name="q"
+          id="documentSearchInput"
+          value="{{ filters.q }}"
+          class="form-control"
+          placeholder="Search name, number, owner..."
+        >
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="categoryFilter">Category</label>
+        <select name="category" id="categoryFilter" class="form-control">
+          <option value="">All Categories</option>
+          {% for key, label in categories %}
+            <option value="{{ key }}" {% if filters.category == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="statusFilter">Expiry Status</label>
+        <select name="status" id="statusFilter" class="form-control">
+          <option value="">All Statuses</option>
+          <option value="active" {% if filters.status == 'active' %}selected{% endif %}>Active</option>
+          <option value="expiring_soon" {% if filters.status == 'expiring_soon' %}selected{% endif %}>Expiring Soon</option>
+          <option value="urgent" {% if filters.status == 'urgent' %}selected{% endif %}>Urgent</option>
+          <option value="critical" {% if filters.status == 'critical' %}selected{% endif %}>Critical</option>
+          <option value="expired" {% if filters.status == 'expired' %}selected{% endif %}>Expired</option>
+          <option value="no_expiry" {% if filters.status == 'no_expiry' %}selected{% endif %}>No Expiry Date</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="familyFilter">Owner</label>
+        <select name="family_member" id="familyFilter" class="form-control">
+          <option value="">All Members</option>
+          <option value="self" {% if filters.family_member == 'self' %}selected{% endif %}>Self (Owner)</option>
+          {% for member in family_members %}
+            <option value="{{ member.id }}" {% if filters.family_member == member.id|stringformat:"s" %}selected{% endif %}>
+              {{ member.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="sortFilter">Sort By</label>
+        <select name="sort" id="sortFilter" class="form-control">
+          <option value="expiry_asc" {% if filters.sort == 'expiry_asc' %}selected{% endif %}>Expiry Date (Soonest)</option>
+          <option value="expiry_desc" {% if filters.sort == 'expiry_desc' %}selected{% endif %}>Expiry Date (Latest)</option>
+          <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Recently Added</option>
+          <option value="oldest" {% if filters.sort == 'oldest' %}selected{% endif %}>Oldest Added</option>
+          <option value="name_asc" {% if filters.sort == 'name_asc' %}selected{% endif %}>Name (A–Z)</option>
+        </select>
+      </div>
+
+      <div style="display:flex;gap:8px;">
+        <button type="submit" class="btn btn-navy">Filter</button>
+        <a href="{% url 'documents' %}" class="btn btn-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Documents List -->
+<div class="card">
+  {% if documents %}
+    <div class="table-responsive desktop-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Document</th>
+            <th>Category</th>
+            <th>Owner</th>
+            <th>Expiry Date</th>
+            <th>Remaining</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for doc in documents %}
+            <tr>
+              <td>
+                <a href="{% url 'document_details' doc.id %}" class="fw-600">{{ doc.title }}</a>
+                {% if doc.document_number %}
+                  <div class="text-muted" style="font-size:12px;"># {{ doc.document_number }}</div>
+                {% endif %}
+              </td>
+              <td>{{ doc.get_category_display }}</td>
+              <td>{{ doc.owner_display }}</td>
+              <td>{% if doc.expiry_date %}{{ doc.expiry_date|date:"d M Y" }}{% else %}—{% endif %}</td>
+              <td class="fw-600">{{ doc.remaining_days_display }}</td>
+              <td><span class="badge {{ doc.expiry_badge_class }}">{{ doc.expiry_status_label }}</span></td>
+              <td>
+                <div class="row-actions">
+                  <a href="{% url 'document_details' doc.id %}" class="btn btn-secondary btn-sm">View</a>
+                  <a href="{% url 'edit_document' doc.id %}" class="btn btn-ghost btn-sm">Edit</a>
+                  {% if doc.document_file %}
+                    <a href="{% url 'download_document' doc.id %}" class="btn btn-ghost btn-sm" title="Download File">Download</a>
+                  {% endif %}
+                  <form
+                    method="post"
+                    action="{% url 'delete_document' doc.id %}"
+                    data-confirm="Are you sure you want to delete '{{ doc.title }}'? This action cannot be undone."
+                    data-confirm-title="Delete Document"
+                  >
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost btn-sm text-danger">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile Cards View -->
+    <div class="card-body mobile-doc-cards">
+      {% for doc in documents %}
+        <div class="mobile-doc-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <a href="{% url 'document_details' doc.id %}" class="fw-700" style="font-size:15px;">{{ doc.title }}</a>
+              <div class="text-muted" style="font-size:12.5px;">{{ doc.get_category_display }} &bull; {{ doc.owner_display }}</div>
+            </div>
+            <span class="badge {{ doc.expiry_badge_class }}">{{ doc.expiry_status_label }}</span>
+          </div>
+          <div style="margin:12px 0;font-size:13px;display:flex;justify-content:space-between;">
+            <span class="text-muted">Expiry: {% if doc.expiry_date %}{{ doc.expiry_date|date:"d M Y" }}{% else %}No Expiry{% endif %}</span>
+            <strong>{{ doc.remaining_days_display }}</strong>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="{% url 'document_details' doc.id %}" class="btn btn-secondary btn-sm">Details</a>
+            <a href="{% url 'edit_document' doc.id %}" class="btn btn-secondary btn-sm">Edit</a>
+            {% if doc.document_file %}
+              <a href="{% url 'download_document' doc.id %}" class="btn btn-primary btn-sm">Download</a>
+            {% endif %}
+            <form
+              method="post"
+              action="{% url 'delete_document' doc.id %}"
+              data-confirm="Delete '{{ doc.title }}' permanently?"
+              data-confirm-title="Delete Document"
+            >
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <div class="pagination-bar">
+        <span class="text-muted" style="font-size:13px;">
+          Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ total_matching }} documents)
+        </span>
+        <div class="pagination-links">
+          {% if page_obj.has_previous %}
+            <a class="page-btn" href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}&category={{ filters.category }}&status={{ filters.status }}&family_member={{ filters.family_member }}&sort={{ filters.sort }}">Prev</a>
+          {% endif %}
+          {% for num in page_obj.paginator.page_range %}
+            {% if num == page_obj.number %}
+              <span class="page-btn active">{{ num }}</span>
+            {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+              <a class="page-btn" href="?page={{ num }}&q={{ filters.q }}&category={{ filters.category }}&status={{ filters.status }}&family_member={{ filters.family_member }}&sort={{ filters.sort }}">{{ num }}</a>
+            {% endif %}
+          {% endfor %}
+          {% if page_obj.has_next %}
+            <a class="page-btn" href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}&category={{ filters.category }}&status={{ filters.status }}&family_member={{ filters.family_member }}&sort={{ filters.sort }}">Next</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+        </svg>
+      </div>
+      <h3>No Documents Found</h3>
+      <p>Try adjusting your filters or add a new personal or family document.</p>
+      <a href="{% url 'add_document' %}" class="btn btn-primary mt-1">Add Document</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

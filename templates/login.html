@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Login — Personal Document Reminder System{% endblock %}
+
+{% block body_shell %}
+<header class="public-nav">
+  <div class="container public-nav-inner">
+    <a href="{% url 'index' %}" class="brand-logo">
+      <span class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <path d="M9 15l2 2 4-4"></path>
+        </svg>
+      </span>
+      <span>Personal Document Reminder</span>
+    </a>
+    <div class="public-actions">
+      <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Register</a>
+    </div>
+  </div>
+</header>
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <span class="brand-mark" style="margin:0 auto;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </span>
+      <h1>Welcome Back</h1>
+      <p>Sign in to manage your documents and expiry reminders.</p>
+    </div>
+
+    {% if form.non_field_errors %}
+      <div class="alert-box alert-danger">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" data-loading="true" novalidate>
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+      <div class="form-group mb-2">
+        <label class="form-label" for="{{ form.username.id_for_label }}">Username or Email</label>
+        {{ form.username }}
+        {% for err in form.username.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+      </div>
+
+      <div class="form-group mb-2">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+          <a href="{% url 'password_reset' %}" style="font-size:12.5px;font-weight:600;">Forgot password?</a>
+        </div>
+        {{ form.password }}
+        {% for err in form.password.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg mt-2">Sign In</button>
+    </form>
+
+    <p class="text-muted" style="text-align:center;margin:20px 0 0;font-size:14px;">
+      Don't have an account? <a href="{% url 'register' %}" class="fw-600">Create one free</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

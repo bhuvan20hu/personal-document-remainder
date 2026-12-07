@@ -1,0 +1,323 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard — Personal Document Reminder System{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+  <div>
+    <h2>Welcome back, {{ request.user.display_name }}</h2>
+    <p>Real-time overview of your personal and family document expiry statuses.</p>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a href="{% url 'family' %}" class="btn btn-secondary">Manage Family</a>
+    <a href="{% url 'add_document' %}" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      <span>Quick Add Document</span>
+    </a>
+  </div>
+</div>
+
+<!-- 6 Core Statistics Cards (Live DB Data) -->
+<section class="stats-grid" aria-label="Document Statistics">
+  <a href="{% url 'documents' %}" class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Total Documents</span>
+      <span class="stat-icon" style="background:var(--royal-50);color:var(--royal-600);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+        </svg>
+      </span>
+    </div>
+    <div class="stat-value">{{ total_documents }}</div>
+    <div class="stat-hint">All stored records</div>
+  </a>
+
+  <a href="{% url 'documents' %}?status=active" class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Active Documents</span>
+      <span class="stat-icon" style="background:var(--success-50);color:var(--success-700);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </span>
+    </div>
+    <div class="stat-value" style="color:var(--success-700);">{{ active_documents }}</div>
+    <div class="stat-hint">&gt; 30 days remaining</div>
+  </a>
+
+  <a href="{% url 'documents' %}?status=expiring_soon" class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Expiring Soon</span>
+      <span class="stat-icon" style="background:var(--warning-50);color:var(--warning-700);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </span>
+    </div>
+    <div class="stat-value" style="color:var(--warning-700);">{{ expiring_soon_documents }}</div>
+    <div class="stat-hint">8–30 days left</div>
+  </a>
+
+  <a href="{% url 'documents' %}?status=urgent" class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Urgent &amp; Critical</span>
+      <span class="stat-icon" style="background:var(--orange-100);color:var(--orange-700);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </span>
+    </div>
+    <div class="stat-value" style="color:var(--orange-700);">{{ urgent_attention_count }}</div>
+    <div class="stat-hint">{{ urgent_documents }} urgent, {{ critical_documents }} critical</div>
+  </a>
+
+  <a href="{% url 'documents' %}?status=expired" class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Expired Documents</span>
+      <span class="stat-icon" style="background:var(--danger-50);color:var(--danger-600);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="15" y1="9" x2="9" y2="15"></line>
+          <line x1="9" y1="9" x2="15" y2="15"></line>
+        </svg>
+      </span>
+    </div>
+    <div class="stat-value" style="color:var(--danger-600);">{{ expired_documents }}</div>
+    <div class="stat-hint">Needs immediate renewal</div>
+  </a>
+
+  <a href="{% url 'documents' %}?status=no_expiry" class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Without Expiry Date</span>
+      <span class="stat-icon" style="background:var(--slate-100);color:var(--slate-600);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+      </span>
+    </div>
+    <div class="stat-value">{{ no_expiry_documents }}</div>
+    <div class="stat-hint">Permanent records</div>
+  </a>
+</section>
+
+<!-- Charts Row -->
+<section class="dashboard-grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Expiry Status Breakdown</h3>
+        <p class="card-subtitle">Live distribution calculated against today's date</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="chart-flex">
+        <div class="donut-wrap" id="statusDonutChart" data-chart="{{ chart_status_json }}">
+          <div class="donut-center">
+            <strong>{{ total_documents }}</strong>
+            <span>Total</span>
+          </div>
+        </div>
+        <div class="chart-legend" id="statusDonutLegend"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Document Category Summary</h3>
+        <p class="card-subtitle">Documents grouped by category</p>
+      </div>
+      <a href="{% url 'documents' %}" class="btn btn-ghost btn-sm">Browse All</a>
+    </div>
+    <div class="card-body">
+      <div class="bar-list">
+        {% for cat in category_summary %}
+          <div>
+            <div class="bar-row-head">
+              <span>{{ cat.label }}</span>
+              <strong>{{ cat.count }}</strong>
+            </div>
+            <div class="bar-track">
+              {% if total_documents > 0 %}
+                <div class="bar-fill" style="width:{% widthratio cat.count total_documents 100 %}%;"></div>
+              {% else %}
+                <div class="bar-fill" style="width:0%;"></div>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Upcoming Expirations & Recent Notifications -->
+<section class="dashboard-grid-3-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Upcoming Expirations</h3>
+        <p class="card-subtitle">Documents expiring within 60 days or already expired</p>
+      </div>
+      <a href="{% url 'documents' %}?sort=expiry_asc" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    {% if upcoming_expirations %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Document</th>
+              <th>Owner</th>
+              <th>Expiry Date</th>
+              <th>Remaining</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for doc in upcoming_expirations %}
+              <tr>
+                <td>
+                  <a href="{% url 'document_details' doc.id %}" class="fw-600">{{ doc.title }}</a>
+                  <div class="text-muted" style="font-size:12px;">{{ doc.get_category_display }}</div>
+                </td>
+                <td>{{ doc.owner_display }}</td>
+                <td>{{ doc.expiry_date|date:"d M Y" }}</td>
+                <td class="fw-600">{{ doc.remaining_days_display }}</td>
+                <td><span class="badge {{ doc.expiry_badge_class }}">{{ doc.expiry_status_label }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No Urgent Expirations</h3>
+        <p>You have no documents expiring within the next 60 days.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Recent Notifications</h3>
+        <p class="card-subtitle">{{ unread_notifications_count }} unread alert{{ unread_notifications_count|pluralize }}</p>
+      </div>
+      <a href="{% url 'notifications' %}" class="btn btn-secondary btn-sm">Notification Center</a>
+    </div>
+    <div class="card-body" style="padding:14px 18px;">
+      {% for notif in recent_notifications %}
+        <div style="padding:12px 0;border-bottom:1px solid var(--slate-100);" data-notif-item>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span class="badge {% if notif.notification_type == 'expired' or notif.notification_type == 'critical' %}badge-danger{% elif notif.notification_type == 'urgent' %}badge-orange{% else %}badge-warning{% endif %}">
+              {{ notif.get_notification_type_display }}
+            </span>
+            <span class="text-muted" style="font-size:12px;">{{ notif.created_at|timesince }} ago</span>
+          </div>
+          <p class="fw-600" style="margin:6px 0 2px;font-size:13.5px;">
+            {% if notif.document %}
+              <a href="{% url 'document_details' notif.document.id %}">{{ notif.title }}</a>
+            {% else %}
+              {{ notif.title }}
+            {% endif %}
+          </p>
+          <p class="text-muted" style="margin:0;font-size:12.5px;">{{ notif.message|truncatechars:110 }}</p>
+        </div>
+      {% empty %}
+        <div class="empty-state" style="padding:28px 12px;">
+          <p>No notifications recorded yet. Scheduled alerts appear here automatically.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Family Summary & Recent Documents -->
+<section class="dashboard-grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Family Document Summary</h3>
+        <p class="card-subtitle">Track expiry health across household members</p>
+      </div>
+      <a href="{% url 'family' %}" class="btn btn-secondary btn-sm">Manage Family</a>
+    </div>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Total</th>
+            <th>Active</th>
+            <th>Attention</th>
+            <th>Expired</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in family_summary %}
+            <tr>
+              <td>
+                <a href="{% url 'documents' %}?family_member={{ row.id }}" class="fw-600">{{ row.name }}</a>
+                <div class="text-muted" style="font-size:12px;">{{ row.relationship }}</div>
+              </td>
+              <td><strong>{{ row.total }}</strong></td>
+              <td><span class="badge badge-success">{{ row.active }}</span></td>
+              <td><span class="badge badge-warning">{{ row.expiring_soon|add:row.urgent|add:row.critical }}</span></td>
+              <td><span class="badge badge-danger-dark">{{ row.expired }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Recent Documents</h3>
+        <p class="card-subtitle">Latest records added to your vault</p>
+      </div>
+      <a href="{% url 'documents' %}?sort=newest" class="btn btn-secondary btn-sm">All Documents</a>
+    </div>
+    {% if recent_documents %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Document</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Added</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for doc in recent_documents %}
+              <tr>
+                <td><a href="{% url 'document_details' doc.id %}" class="fw-600">{{ doc.title }}</a></td>
+                <td>{{ doc.get_category_display }}</td>
+                <td><span class="badge {{ doc.expiry_badge_class }}">{{ doc.expiry_status_label }}</span></td>
+                <td class="text-muted">{{ doc.created_at|date:"d M Y" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>Your Vault Is Empty</h3>
+        <p>Add your first personal or family document to start tracking expiry dates.</p>
+        <a href="{% url 'add_document' %}" class="btn btn-primary btn-sm mt-1">Add Document</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

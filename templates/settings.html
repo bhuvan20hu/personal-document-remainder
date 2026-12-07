@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings — Personal Document Reminder System{% endblock %}
+{% block page_heading %}Account &amp; Reminder Settings{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+  <div>
+    <h2>Settings &amp; Preferences</h2>
+    <p>Manage your profile, password security, and automated email reminder schedule.</p>
+  </div>
+</div>
+
+<div class="tabs-bar">
+  <button type="button" class="tab-btn {% if active_tab == 'profile' %}active{% endif %}" data-tab-target="profile">User Profile</button>
+  <button type="button" class="tab-btn {% if active_tab == 'notifications' %}active{% endif %}" data-tab-target="notifications">Email &amp; Reminder Preferences</button>
+  <button type="button" class="tab-btn {% if active_tab == 'security' %}active{% endif %}" data-tab-target="security">Change Password</button>
+  <button type="button" class="tab-btn" data-tab-target="logs">Email Delivery Logs</button>
+</div>
+
+<!-- Profile Tab -->
+<div class="tab-panel {% if active_tab == 'profile' %}active{% endif %}" data-tab-panel="profile">
+  <div class="card" style="max-width:740px;">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Personal Information</h3>
+        <p class="card-subtitle">Username: <strong>{{ request.user.username }}</strong> &bull; Email reminders are sent to your registered email.</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <form method="post" data-loading="true" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update_profile">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="{{ profile_form.first_name.id_for_label }}">First Name</label>
+            {{ profile_form.first_name }}
+            {% for err in profile_form.first_name.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="{{ profile_form.last_name.id_for_label }}">Last Name</label>
+            {{ profile_form.last_name }}
+            {% for err in profile_form.last_name.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="{{ profile_form.email.id_for_label }}">Registered Email *</label>
+            {{ profile_form.email }}
+            {% for err in profile_form.email.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="{{ profile_form.phone_number.id_for_label }}">Phone Number</label>
+            {{ profile_form.phone_number }}
+            {% for err in profile_form.phone_number.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary mt-3">Save Profile</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Notification & Reminder Preferences Tab -->
+<div class="tab-panel {% if active_tab == 'notifications' %}active{% endif %}" data-tab-panel="notifications">
+  <div class="card" style="max-width:740px;">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Automated Reminder Preferences</h3>
+        <p class="card-subtitle">Choose when to receive email notifications before document expiry.</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <form method="post" data-loading="true">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update_preferences">
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="toggle-row">
+            <div>
+              <strong style="display:block;">Enable Automated Email Reminders</strong>
+              <span class="text-muted" style="font-size:13px;">Master switch for daily Gmail/SMTP expiry reminders to {{ request.user.email }}.</span>
+            </div>
+            <label class="switch">
+              {{ preferences_form.email_reminders_enabled }}
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong style="display:block;">Enable In-App Notifications</strong>
+              <span class="text-muted" style="font-size:13px;">Show alerts in your dashboard notification bell and Notification Center.</span>
+            </div>
+            <label class="switch">
+              {{ preferences_form.in_app_notifications_enabled }}
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <h4 style="margin:12px 0 4px;font-size:14.5px;">Email Reminder Schedule</h4>
+
+          <div class="toggle-row">
+            <span>30 days before expiry</span>
+            <label class="switch">{{ preferences_form.remind_30_days }}<span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>15 days before expiry</span>
+            <label class="switch">{{ preferences_form.remind_15_days }}<span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>7 days before expiry (Urgent)</span>
+            <label class="switch">{{ preferences_form.remind_7_days }}<span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>1 day before expiry (Critical)</span>
+            <label class="switch">{{ preferences_form.remind_1_day }}<span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>On the expiry date (Day 0)</span>
+            <label class="switch">{{ preferences_form.remind_on_expiry }}<span class="slider"></span></label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">Save Reminder Preferences</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Password Tab -->
+<div class="tab-panel {% if active_tab == 'security' %}active{% endif %}" data-tab-panel="security">
+  <div class="card" style="max-width:620px;">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Change Password</h3>
+        <p class="card-subtitle">Keep your account secure with a strong password.</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <form method="post" data-loading="true" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="change_password">
+        {% for field in password_form %}
+          <div class="form-group mb-2">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<span class="form-help">{{ field.help_text|safe }}</span>{% endif %}
+            {% for err in field.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary mt-2">Update Password</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Email Delivery Logs Tab -->
+<div class="tab-panel" data-tab-panel="logs">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Recent Reminder Email Logs</h3>
+        <p class="card-subtitle">Latest automated emails dispatched for your documents</p>
+      </div>
+    </div>
+    {% if recent_reminders %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Document</th>
+              <th>Recipient</th>
+              <th>Schedule</th>
+              <th>For Expiry Date</th>
+              <th>Status</th>
+              <th>Sent At</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in recent_reminders %}
+              <tr>
+                <td><a href="{% url 'document_details' log.document.id %}" class="fw-600">{{ log.document.title }}</a></td>
+                <td>{{ log.recipient_email }}</td>
+                <td>{{ log.reminder_days_before }} day{{ log.reminder_days_before|pluralize }} before</td>
+                <td>{{ log.scheduled_for_expiry_date|date:"d M Y" }}</td>
+                <td><span class="badge {% if log.status == 'sent' %}badge-success{% else %}badge-danger{% endif %}">{{ log.status|title }}</span></td>
+                <td class="text-muted">{{ log.sent_at|date:"d M Y, H:i" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No Email Logs Yet</h3>
+        <p>Automated reminder delivery logs appear here once scheduled reminders are triggered.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

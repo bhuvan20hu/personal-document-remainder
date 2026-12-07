@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ document.title }} — Personal Document Reminder System{% endblock %}
+{% block page_heading %}Document Details{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+  <div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <h2>{{ document.title }}</h2>
+      <span class="badge {{ document.expiry_badge_class }}">{{ document.expiry_status_label }}</span>
+    </div>
+    <p>{{ document.get_category_display }} &bull; Owned by {{ document.owner_display }}</p>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    {% if document.document_file %}
+      <a href="{% url 'download_document' document.id %}" class="btn btn-primary">Download File</a>
+    {% endif %}
+    <a href="{% url 'edit_document' document.id %}" class="btn btn-secondary">Edit</a>
+    <form
+      method="post"
+      action="{% url 'delete_document' document.id %}"
+      data-confirm="Permanently delete '{{ document.title }}' and its uploaded file?"
+      data-confirm-title="Delete Document"
+    >
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="details-grid">
+  <div>
+    <!-- Metadata Card -->
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3 class="card-title">Document Metadata</h3>
+        <span class="fw-700">{{ document.remaining_days_display }}</span>
+      </div>
+      <div class="card-body">
+        <div class="meta-list">
+          <div class="meta-item">
+            <span>Document Category</span>
+            <strong>{{ document.get_category_display }}</strong>
+          </div>
+          <div class="meta-item">
+            <span>Document Number</span>
+            <strong>{{ document.document_number|default:"Not provided" }}</strong>
+          </div>
+          <div class="meta-item">
+            <span>Document Owner</span>
+            <strong>{{ document.owner_display }}</strong>
+          </div>
+          <div class="meta-item">
+            <span>Issue Date</span>
+            <strong>{% if document.issue_date %}{{ document.issue_date|date:"d F Y" }}{% else %}Not set{% endif %}</strong>
+          </div>
+          <div class="meta-item">
+            <span>Expiry Date</span>
+            <strong>{% if document.expiry_date %}{{ document.expiry_date|date:"d F Y" }}{% else %}No Expiry Date{% endif %}</strong>
+          </div>
+          <div class="meta-item">
+            <span>Added On</span>
+            <strong>{{ document.created_at|date:"d F Y" }}</strong>
+          </div>
+        </div>
+
+        {% if document.description %}
+          <div class="mt-3" style="padding-top:16px;border-top:1px solid var(--slate-200);">
+            <span class="form-label">Description &amp; Notes</span>
+            <p class="text-muted" style="margin:6px 0 0;">{{ document.description|linebreaksbr }}</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Secure Preview Card -->
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3 class="card-title">Stored Document Preview</h3>
+        {% if document.document_file %}
+          <a href="{% url 'download_document' document.id %}" class="btn btn-secondary btn-sm">Secure Download</a>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        {% if document.document_file %}
+          <p class="text-muted mb-2" style="font-size:13px;">
+            File: <strong>{{ document.original_filename|default:"Document File" }}</strong>
+            {% if document.file_size %}({{ document.file_size|filesizeformat }}){% endif %}
+          </p>
+          {% if document.is_image %}
+            <img
+              src="{% url 'download_document' document.id %}?inline=1"
+              alt="{{ document.title }}"
+              style="max-height:420px;border-radius:8px;border:1px solid var(--slate-200);"
+            >
+          {% elif document.is_pdf %}
+            <iframe
+              src="{% url 'download_document' document.id %}?inline=1"
+              class="doc-preview-frame"
+              title="PDF Document Preview"
+            ></iframe>
+          {% else %}
+            <p class="text-muted">Preview unavailable. Use the Secure Download button above.</p>
+          {% endif %}
+        {% else %}
+          <div class="empty-state" style="padding:28px 16px;">
+            <p>No file attached yet. <a href="{% url 'edit_document' document.id %}">Upload a PDF or image copy</a>.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <!-- Renew Document Form -->
+    <div class="card mb-3">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Renew Document</h3>
+          <p class="card-subtitle">Logs previous expiry date and updates active status</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <form method="post" action="{% url 'renew_document' document.id %}" data-loading="true">
+          {% csrf_token %}
+          <div class="form-group mb-2">
+            <label class="form-label" for="{{ renewal_form.new_expiry_date.id_for_label }}">New Expiry Date *</label>
+            {{ renewal_form.new_expiry_date }}
+          </div>
+          <div class="form-group mb-2">
+            <label class="form-label" for="{{ renewal_form.renewal_date.id_for_label }}">Renewal Date *</label>
+            {{ renewal_form.renewal_date }}
+          </div>
+          <div class="form-group mb-2">
+            <label class="form-label" for="{{ renewal_form.new_document_number.id_for_label }}">Updated Document Number</label>
+            {{ renewal_form.new_document_number }}
+          </div>
+          <div class="form-group mb-2">
+            <label class="form-label" for="{{ renewal_form.notes.id_for_label }}">Renewal Notes</label>
+            {{ renewal_form.notes }}
+          </div>
+          <button type="submit" class="btn btn-success btn-block mt-1">Record Renewal &amp; Update Expiry</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Renewal History -->
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3 class="card-title">Renewal History</h3>
+        <a href="{% url 'renewal_history' %}?document={{ document.id }}" class="btn btn-ghost btn-sm">Full Log</a>
+      </div>
+      <div class="card-body" style="padding:14px 20px;">
+        {% for item in renewals %}
+          <div style="padding:10px 0;border-bottom:1px solid var(--slate-100);">
+            <div style="display:flex;justify-content:space-between;font-size:13.5px;">
+              <strong>Renewed on {{ item.renewal_date|date:"d M Y" }}</strong>
+              <span class="badge badge-success">Updated</span>
+            </div>
+            <p class="text-muted" style="margin:4px 0 0;font-size:13px;">
+              {% if item.previous_expiry_date %}{{ item.previous_expiry_date|date:"d M Y" }}{% else %}None{% endif %}
+              &rarr;
+              <strong>{{ item.new_expiry_date|date:"d M Y" }}</strong>
+            </p>
+            {% if item.notes %}
+              <p class="text-muted" style="margin:4px 0 0;font-size:12.5px;">{{ item.notes }}</p>
+            {% endif %}
+          </div>
+        {% empty %}
+          <p class="text-muted" style="margin:8px 0;font-size:13.5px;">No renewals recorded for this document yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Reminder Delivery Log -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Email Reminder Logs</h3>
+      </div>
+      <div class="card-body" style="padding:14px 20px;">
+        {% for log in reminder_logs %}
+          <div style="padding:9px 0;border-bottom:1px solid var(--slate-100);font-size:13px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>{{ log.reminder_days_before }} day{{ log.reminder_days_before|pluralize }} reminder</strong>
+              <span class="badge {% if log.status == 'sent' %}badge-success{% else %}badge-danger{% endif %}">{{ log.status|title }}</span>
+            </div>
+            <div class="text-muted" style="font-size:12px;margin-top:3px;">
+              To {{ log.recipient_email }} &bull; {{ log.sent_at|date:"d M Y H:i" }}
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-muted" style="margin:8px 0;font-size:13.5px;">No automated emails sent for this document yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

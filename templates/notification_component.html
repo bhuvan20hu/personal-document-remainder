@@ -1,0 +1,39 @@
+<div class="notif-wrapper">
+  <button type="button" class="icon-btn" id="notifBellBtn" aria-label="Notifications">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+      <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+    </svg>
+    <span class="notif-count-badge" data-notif-badge {% if not unread_notification_count %}style="display:none"{% endif %}>
+      {{ unread_notification_count }}
+    </span>
+  </button>
+
+  <div class="notif-dropdown" id="notifDropdown">
+    <div class="notif-dropdown-header">
+      <span>Notifications</span>
+      <a href="{% url 'notifications' %}" style="font-size:12.5px;">View All</a>
+    </div>
+    <div class="notif-dropdown-list">
+      {% for notif in navbar_notifications %}
+        <div class="notif-dropdown-item {% if not notif.is_read %}unread{% endif %}" data-notif-item>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <a href="{% if notif.document %}{% url 'document_details' notif.document.id %}{% else %}{% url 'notifications' %}{% endif %}" style="color:var(--navy-900);font-weight:600;font-size:13px;">
+              {{ notif.title }}
+            </a>
+            {% if not notif.is_read %}
+              <button type="button" class="btn btn-ghost btn-sm" style="padding:2px 6px;font-size:11px;" data-ajax-mark-read="{% url 'mark_notification_read' notif.id %}">
+                Read
+              </button>
+            {% endif %}
+          </div>
+          <p class="text-muted" style="margin:4px 0 0;font-size:12px;">{{ notif.message|truncatechars:85 }}</p>
+        </div>
+      {% empty %}
+        <div style="padding:22px;text-align:center;color:var(--slate-500);font-size:13px;">
+          No notifications yet.
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>

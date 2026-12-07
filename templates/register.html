@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account — Personal Document Reminder System{% endblock %}
+
+{% block body_shell %}
+<header class="public-nav">
+  <div class="container public-nav-inner">
+    <a href="{% url 'index' %}" class="brand-logo">
+      <span class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <path d="M9 15l2 2 4-4"></path>
+        </svg>
+      </span>
+      <span>Personal Document Reminder</span>
+    </a>
+    <div class="public-actions">
+      <a href="{% url 'login' %}" class="btn btn-secondary btn-sm">Sign In</a>
+    </div>
+  </div>
+</header>
+
+<div class="auth-wrapper">
+  <div class="auth-card wide">
+    <div class="auth-header">
+      <span class="brand-mark" style="margin:0 auto;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="8.5" cy="7" r="4"></circle>
+          <line x1="20" y1="8" x2="20" y2="14"></line>
+          <line x1="23" y1="11" x2="17" y2="11"></line>
+        </svg>
+      </span>
+      <h1>Create Your Account</h1>
+      <p>Start tracking personal and family documents with automatic email alerts.</p>
+    </div>
+
+    {% if form.non_field_errors %}
+      <div class="alert-box alert-danger">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" data-loading="true" novalidate>
+      {% csrf_token %}
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.first_name.id_for_label }}">First Name *</label>
+          {{ form.first_name }}
+          {% for err in form.first_name.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.last_name.id_for_label }}">Last Name</label>
+          {{ form.last_name }}
+          {% for err in form.last_name.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.username.id_for_label }}">Username *</label>
+          {{ form.username }}
+          {% for err in form.username.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.phone_number.id_for_label }}">Phone Number</label>
+          {{ form.phone_number }}
+          {% for err in form.phone_number.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group full-width">
+          <label class="form-label" for="{{ form.email.id_for_label }}">Email Address * (Used for Expiry Reminders)</label>
+          {{ form.email }}
+          {% for err in form.email.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.password1.id_for_label }}">Password *</label>
+          {{ form.password1 }}
+          {% for err in form.password1.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.password2.id_for_label }}">Confirm Password *</label>
+          {{ form.password2 }}
+          {% for err in form.password2.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <p class="form-help mt-1 mb-2">Use at least 8 characters including letters and numbers.</p>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Create Account</button>
+    </form>
+
+    <p class="text-muted" style="text-align:center;margin:20px 0 0;font-size:14px;">
+      Already have an account? <a href="{% url 'login' %}" class="fw-600">Sign in here</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

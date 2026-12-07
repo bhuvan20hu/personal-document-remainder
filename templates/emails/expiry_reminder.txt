@@ -1,0 +1,16 @@
+Hello {{ user_name }},
+
+Your {{ document.title }} is going to expire {{ remaining_phrase }}.
+
+Document: {{ document.title }}
+Category: {{ category_name }}
+Owner: {{ owner_name }}
+Expiry Date: {{ expiry_date_formatted }}
+Remaining Days: {{ remaining_days }}
+
+Please renew your document before its expiry date.
+
+Manage your documents: {{ site_url }}/documents/{{ document.id }}/
+
+Thank you,
+Personal Document Reminder System.

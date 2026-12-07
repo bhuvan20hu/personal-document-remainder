@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit {{ document.title }} — Personal Document Reminder System{% endblock %}
+{% block page_heading %}Edit Document{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+  <div>
+    <h2>Edit: {{ document.title }}</h2>
+    <p>Update metadata, expiry date, owner assignment, or replace the stored file.</p>
+  </div>
+  <a href="{% url 'document_details' document.id %}" class="btn btn-secondary">Back to Details</a>
+</div>
+
+<div class="card" style="max-width:860px;">
+  <div class="card-header">
+    <h3 class="card-title">Update Document Details</h3>
+    <span class="badge {{ document.expiry_badge_class }}">{{ document.expiry_status_label }}</span>
+  </div>
+  <div class="card-body">
+    {% if form.non_field_errors %}
+      <div class="alert-box alert-danger">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" data-loading="true" novalidate>
+      {% csrf_token %}
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.title.id_for_label }}">Document Name *</label>
+          {{ form.title }}
+          {% for err in form.title.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.category.id_for_label }}">Category *</label>
+          {{ form.category }}
+          {% for err in form.category.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.family_member.id_for_label }}">Document Owner</label>
+          {{ form.family_member }}
+          {% for err in form.family_member.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.document_number.id_for_label }}">Document Number</label>
+          {{ form.document_number }}
+          {% for err in form.document_number.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.issue_date.id_for_label }}">Issue Date</label>
+          {{ form.issue_date }}
+          {% for err in form.issue_date.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.expiry_date.id_for_label }}">Expiry Date</label>
+          {{ form.expiry_date }}
+          <span class="form-help">Tip: Use "Renew Document" on the details page if you want to log renewal history.</span>
+          {% for err in form.expiry_date.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group full-width">
+          <label class="form-label">Document File (PDF, JPG, PNG &bull; Max 5 MB)</label>
+          {% if document.document_file %}
+            <div class="alert-box alert-info" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+              <span>Current file: <strong>{{ document.original_filename|default:"Uploaded File" }}</strong></span>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                {{ form.remove_file }}
+                <span>Remove existing file</span>
+              </label>
+            </div>
+          {% endif %}
+          <div class="upload-dropzone" id="uploadDropzone">
+            {{ form.document_file }}
+            <p class="fw-600" style="margin:0 0 4px;">Click or drag &amp; drop to upload a replacement file</p>
+            <p class="text-muted" id="selectedFileName" style="margin:0;font-size:13px;">Accepted formats: .pdf, .jpg, .jpeg, .png</p>
+          </div>
+          {% for err in form.document_file.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group full-width">
+          <label class="form-label" for="{{ form.description.id_for_label }}">Description / Notes</label>
+          {{ form.description }}
+          {% for err in form.description.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:24px;">
+        <a href="{% url 'document_details' document.id %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary btn-lg">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Document — Personal Document Reminder System{% endblock %}
+{% block page_heading %}Add Document{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+  <div>
+    <h2>Add New Document</h2>
+    <p>Store document metadata, optional expiry date, and encrypted-access file copy.</p>
+  </div>
+  <a href="{% url 'documents' %}" class="btn btn-secondary">Back to Documents</a>
+</div>
+
+<div class="card" style="max-width:860px;">
+  <div class="card-header">
+    <h3 class="card-title">Document Information</h3>
+  </div>
+  <div class="card-body">
+    {% if form.non_field_errors %}
+      <div class="alert-box alert-danger">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" data-loading="true" novalidate>
+      {% csrf_token %}
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.title.id_for_label }}">Document Name *</label>
+          {{ form.title }}
+          {% for err in form.title.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.category.id_for_label }}">Category *</label>
+          {{ form.category }}
+          {% for err in form.category.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.family_member.id_for_label }}">Document Owner</label>
+          {{ form.family_member }}
+          <span class="form-help">Assign to yourself or a saved <a href="{% url 'family' %}">family member</a>.</span>
+          {% for err in form.family_member.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.document_number.id_for_label }}">Document Number (Optional)</label>
+          {{ form.document_number }}
+          {% for err in form.document_number.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.issue_date.id_for_label }}">Issue Date (Optional)</label>
+          {{ form.issue_date }}
+          {% for err in form.issue_date.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.expiry_date.id_for_label }}">Expiry Date (Optional)</label>
+          {{ form.expiry_date }}
+          <span class="form-help">Leave blank for permanent documents like Aadhaar or PAN Card.</span>
+          {% for err in form.expiry_date.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group full-width">
+          <label class="form-label" for="{{ form.document_file.id_for_label }}">Upload Document Copy (PDF, JPG, PNG &bull; Max 5 MB)</label>
+          <div class="upload-dropzone" id="uploadDropzone">
+            {{ form.document_file }}
+            <p class="fw-600" style="margin:0 0 4px;">Click to browse or drag &amp; drop file here</p>
+            <p class="text-muted" id="selectedFileName" style="margin:0;font-size:13px;">Accepted formats: .pdf, .jpg, .jpeg, .png (up to 5 MB)</p>
+          </div>
+          {% for err in form.document_file.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group full-width">
+          <label class="form-label" for="{{ form.description.id_for_label }}">Description / Notes</label>
+          {{ form.description }}
+          {% for err in form.description.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:24px;">
+        <a href="{% url 'documents' %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary btn-lg">Save Document</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

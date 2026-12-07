@@ -1,0 +1,290 @@
+{% extends 'base.html' %}
+
+{% block title %}Personal Document Reminder System — Never Miss a Renewal{% endblock %}
+
+{% block body_shell %}
+<header class="public-nav">
+  <div class="container public-nav-inner">
+    <a href="{% url 'index' %}" class="brand-logo">
+      <span class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <path d="M9 15l2 2 4-4"></path>
+        </svg>
+      </span>
+      <span>Personal Document Reminder</span>
+    </a>
+
+    <nav class="public-links" aria-label="Landing navigation">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#categories">Categories</a>
+      <a href="#benefits">Benefits</a>
+    </nav>
+
+    <div class="public-actions">
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="btn btn-primary btn-sm">Go to Dashboard</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn btn-secondary btn-sm">Login</a>
+        <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Register</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-pill">
+          <span>Automated Expiry Tracking &amp; Email Alerts</span>
+        </div>
+        <h1 class="hero-title">
+          Keep Every Personal &amp; Family Document <span>Safe and On Time.</span>
+        </h1>
+        <p class="hero-desc">
+          Personal Document Reminder System helps individuals and families organize passports, driving licences, vehicle insurance, RC books, and permanent IDs—while sending automatic email reminders at 30, 15, 7, 1, and 0 days before expiry.
+        </p>
+        <div class="hero-cta-row">
+          {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg">Open Dashboard</a>
+            <a href="{% url 'add_document' %}" class="btn btn-secondary btn-lg">Add Document</a>
+          {% else %}
+            <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Get Started Free</a>
+            <a href="{% url 'login' %}" class="btn btn-secondary btn-lg">Sign In</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="hero-preview-card" aria-label="Live expiry tracker preview">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <span style="font-size:13px;font-weight:700;color:#93C5FD;text-transform:uppercase;letter-spacing:0.06em;">Smart Expiry Monitor</span>
+          <span class="badge badge-royal">Automated Daily Check</span>
+        </div>
+        <div class="preview-item">
+          <div>
+            <strong style="display:block;font-size:14.5px;">Vehicle Insurance</strong>
+            <span style="font-size:12.5px;color:#94A3B8;">Expiry: 20 January 2027</span>
+          </div>
+          <span class="badge badge-orange">7 days &bull; Urgent</span>
+        </div>
+        <div class="preview-item">
+          <div>
+            <strong style="display:block;font-size:14.5px;">Driving Licence</strong>
+            <span style="font-size:12.5px;color:#94A3B8;">Spouse &bull; Reminder Sent</span>
+          </div>
+          <span class="badge badge-danger">1 day &bull; Critical</span>
+        </div>
+        <div class="preview-item">
+          <div>
+            <strong style="display:block;font-size:14.5px;">Passport</strong>
+            <span style="font-size:12.5px;color:#94A3B8;">Self &bull; Validated</span>
+          </div>
+          <span class="badge badge-success">Active</span>
+        </div>
+        <div class="preview-item">
+          <div>
+            <strong style="display:block;font-size:14.5px;">Aadhaar &amp; PAN Card</strong>
+            <span style="font-size:12.5px;color:#94A3B8;">Stored securely in private vault</span>
+          </div>
+          <span class="badge badge-neutral">No Expiry Date</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Features -->
+  <section class="landing-section" id="features">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-eyebrow">Main Features</div>
+        <h2 class="section-title">Everything Needed for Stress-Free Document Management</h2>
+        <p class="text-muted">Built for real-world families with automated tracking, private file storage, and multi-stage email reminders.</p>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <h3>Automatic Expiry Tracking</h3>
+          <p class="text-muted">Live remaining-days calculation classifies every document into Active, Expiring Soon, Urgent, Critical, Expired, or No Expiry Date.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          </div>
+          <h3>Scheduled Email Reminders</h3>
+          <p class="text-muted">Daily background checks notify owners at 30, 15, 7, 1, and 0 days before expiry with duplicate protection and delivery logs.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <h3>Family Vault Management</h3>
+          <p class="text-muted">Manage documents for parents, spouse, and children from one secure account with family-wise summaries and expiry views.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <h3>Private Secure Uploads</h3>
+          <p class="text-muted">Upload PDF, JPG, or PNG copies stored outside public directories and served strictly to the verified document owner.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </div>
+          <h3>Complete Renewal History</h3>
+          <p class="text-muted">Renew documents in one click while preserving previous expiry dates, renewal dates, and audit notes for future reference.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </div>
+          <h3>In-App Notification Center</h3>
+          <p class="text-muted">Track upcoming alerts, urgent warnings, and expired items directly inside your dashboard with instant read/unread controls.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="landing-section alt-bg" id="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-eyebrow">How It Works</div>
+        <h2 class="section-title">Four Simple Steps to Stay Compliant</h2>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">1</span>
+          <h4>Create Your Vault</h4>
+          <p class="text-muted">Register with your email address and add family members if you manage household documents.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">2</span>
+          <h4>Add Documents</h4>
+          <p class="text-muted">Enter document numbers, issue/expiry dates, and securely upload scanned PDF or image copies.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">3</span>
+          <h4>Receive Auto Reminders</h4>
+          <p class="text-muted">Our daily scheduler emails you at 30, 15, 7, 1, and 0 days before any document expires.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">4</span>
+          <h4>Renew &amp; Track History</h4>
+          <p class="text-muted">Log your renewal to automatically update the status and retain a complete history timeline.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Supported Document Categories -->
+  <section class="landing-section" id="categories">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-eyebrow">Supported Categories</div>
+        <h2 class="section-title">Organized for Every Essential Record</h2>
+      </div>
+
+      <div class="categories-grid">
+        {% for cat in categories %}
+          <div class="category-pill-card">
+            <span class="feature-icon" style="margin:0;width:36px;height:36px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+            </span>
+            <span>{{ cat.title }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Benefits -->
+  <section class="landing-section alt-bg" id="benefits">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-eyebrow">Why Choose DocReminder</div>
+        <h2 class="section-title">Avoid Penalties, Lapsed Insurance &amp; Last-Minute Panics</h2>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <h4>Zero Late Fines</h4>
+          <p class="text-muted">Never pay late renewal penalties on vehicle insurance, driving licences, or registration certificates again.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Strict Privacy</h4>
+          <p class="text-muted">Every account is strictly isolated; private files are never exposed via unauthenticated public URLs.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Works Across Devices</h4>
+          <p class="text-muted">Access your family vault seamlessly on desktop, laptop, tablet, or mobile anytime you need a document copy.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="landing-section">
+    <div class="container">
+      <div class="cta-banner">
+        <h2 style="margin:0 0 12px;font-size:clamp(24px,3vw,34px);">Ready to Organize Your Family's Documents?</h2>
+        <p style="margin:0 auto 24px;max-width:560px;opacity:0.9;">Create your personal vault in seconds and let automated reminders handle every upcoming renewal.</p>
+        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a href="{% url 'register' %}" class="btn btn-lg" style="background:#FFFFFF;color:var(--navy-900);">Create Free Account</a>
+          <a href="{% url 'login' %}" class="btn btn-lg" style="background:rgba(255,255,255,0.14);color:#FFFFFF;border-color:rgba(255,255,255,0.3);">Login to Vault</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+    <div>
+      <strong style="color:#FFFFFF;">Personal Document Reminder System</strong>
+      <p style="margin:4px 0 0;">Secure personal &amp; family document management with automated expiry alerts.</p>
+    </div>
+    <div style="display:flex;gap:18px;">
+      <a href="{% url 'login' %}" style="color:#CBD5E1;">Login</a>
+      <a href="{% url 'register' %}" style="color:#CBD5E1;">Register</a>
+      <a href="#features" style="color:#CBD5E1;">Features</a>
+    </div>
+  </div>
+</footer>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Renewal History — Personal Document Reminder System{% endblock %}
+{% block page_heading %}Document Renewal History{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+  <div>
+    <h2>Renewal Audit History</h2>
+    <p>Track previous expiry dates, new expiry dates, and renewal dates across all documents.</p>
+  </div>
+  <form method="get" style="display:flex;gap:8px;align-items:center;">
+    <select name="document" class="form-control" onchange="this.form.submit()" aria-label="Filter by document">
+      <option value="">All Documents</option>
+      {% for doc in user_documents %}
+        <option value="{{ doc.id }}" {% if selected_document == doc.id|stringformat:"s" %}selected{% endif %}>{{ doc.title }}</option>
+      {% endfor %}
+    </select>
+    {% if selected_document %}
+      <a href="{% url 'renewal_history' %}" class="btn btn-secondary">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="card">
+  {% if renewals %}
+    <div class="table-responsive desktop-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Document</th>
+            <th>Category</th>
+            <th>Owner</th>
+            <th>Previous Expiry</th>
+            <th>New Expiry</th>
+            <th>Renewal Date</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in renewals %}
+            <tr>
+              <td><a href="{% url 'document_details' item.document.id %}" class="fw-600">{{ item.document.title }}</a></td>
+              <td>{{ item.document.get_category_display }}</td>
+              <td>{{ item.document.owner_display }}</td>
+              <td>{% if item.previous_expiry_date %}{{ item.previous_expiry_date|date:"d M Y" }}{% else %}None{% endif %}</td>
+              <td><span class="badge badge-success">{{ item.new_expiry_date|date:"d M Y" }}</span></td>
+              <td>{{ item.renewal_date|date:"d M Y" }}</td>
+              <td class="text-muted">{{ item.notes|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card-body mobile-doc-cards">
+      {% for item in renewals %}
+        <div class="mobile-doc-card">
+          <a href="{% url 'document_details' item.document.id %}" class="fw-700">{{ item.document.title }}</a>
+          <p class="text-muted" style="margin:4px 0 8px;font-size:12.5px;">Renewed on {{ item.renewal_date|date:"d M Y" }}</p>
+          <div style="font-size:13.5px;">
+            {% if item.previous_expiry_date %}{{ item.previous_expiry_date|date:"d M Y" }}{% else %}None{% endif %}
+            &rarr;
+            <strong class="text-success">{{ item.new_expiry_date|date:"d M Y" }}</strong>
+          </div>
+          {% if item.notes %}
+            <p class="text-muted" style="margin:8px 0 0;font-size:12.5px;">{{ item.notes }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <div class="pagination-bar">
+        <span class="text-muted" style="font-size:13px;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        <div class="pagination-links">
+          {% if page_obj.has_previous %}
+            <a class="page-btn" href="?page={{ page_obj.previous_page_number }}&document={{ selected_document }}">Prev</a>
+          {% endif %}
+          {% if page_obj.has_next %}
+            <a class="page-btn" href="?page={{ page_obj.next_page_number }}&document={{ selected_document }}">Next</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      <h3>No Renewal Records Found</h3>
+      <p>When you renew a document from its details page, every previous and new expiry date will be logged here.</p>
+      <a href="{% url 'documents' %}" class="btn btn-primary mt-1">Browse Documents</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
